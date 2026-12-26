@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leadlight</title>
+<meta name="claude:search" content="Leadlight is a stained glass making game and a calming bedside display. Draw a pattern or start from over a hundred designs, lay realistic glass, cut and solder it, then hang it in one of nineteen rooms with eleven living views and drag the sun through day and night. Taps on glass, candles, walls and water join a melody that never clashes. Includes a nightstand clock with sleep timer, commissions with stars, and a shelf of saved windows.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Federo&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leadlight">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#140b11">
+</head>
+<body data-stage="home" class="loading">
+<div id="wait" aria-hidden="true"><svg viewBox="0 0 24 34"><path d="M12 1l10 15-10 17L2 16z"/><path d="M12 1v32M2 16l10 4 10-4"/></svg></div>
+<header id="bar">
+  <button id="home" class="ic" type="button" aria-label="Back to the front page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <input id="name" aria-label="Window name" maxlength="40" autocomplete="off" spellcheck="false">
+  <button id="undo" class="ic" type="button" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button id="redo" class="ic" type="button" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
+  <button id="fit" class="ic" type="button" aria-label="Fit window to screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="eye" class="ic" type="button" aria-label="Hide the controls" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></button>
+  <button id="snap" class="ic" type="button" aria-label="Save a picture"><svg viewBox="0 0 24 24"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><path d="M15.5 13.2a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/></svg></button>
+  <button id="sound" class="ic" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6"/><path class="on tune" d="M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+  <claude-share></claude-share>
+</header>
+<main id="space">
+  <canvas id="gl" aria-label="Your stained glass window"></canvas><canvas id="ov"></canvas>
+  <p id="stat" class="stat"></p><p id="hint" role="status"></p>
+  <div id="front">
+    <h1><button id="logo" type="button" aria-expanded="false" aria-controls="menu"><span>Leadlight</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l6 6.5-6 7.5-6-7.5z"/></svg></button></h1>
+    <nav id="menu" aria-label="Menu"><div class="rail"><button id="new" type="button"><i></i><span>Start fresh</span></button><button id="resume" type="button" hidden><i></i><span>Keep working</span></button><button id="shelf" type="button"><i></i><span>My shelf<small id="count"></small></span></button></div><div class="rail"><button id="jobs" type="button"><i></i><span>Commissions<small id="rank"></small></span></button><button id="bed" type="button"><i></i><span>Nightstand</span></button><button id="settings" type="button"><i></i><span>Settings</span></button></div></nav>
+    <button id="another" type="button" aria-label="Another window"><svg viewBox="0 0 44 190" aria-hidden="true"><path class="cord" d="M22 -90V128"/><path class="drop" d="M22 126 L33 146 L22 176 L11 146 Z"/><path class="facet" d="M22 126 L22 176 M11 146 L22 152 L33 146"/></svg><span>Another</span></button>
+    <button id="keep" type="button" aria-pressed="false" aria-label="Stay on this window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6.2 3 3V14h-4.2L12 21.5 11.2 14H7v-1.8l3-3z"/></svg><span>Stay</span></button>
+    <button id="love" type="button" aria-pressed="false" aria-label="Love this window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4C5.6 15.5 3 12.4 3 8.9 3 6.3 5 4.3 7.5 4.3c1.8 0 3.4 1 4.5 2.8 1.1-1.8 2.7-2.8 4.5-2.8C19 4.3 21 6.3 21 8.9c0 3.5-2.6 6.6-9 11.5z"/></svg><span>Love</span></button>
+    <button id="lists" type="button" aria-label="Your playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h11M4 17h6M18 12.5v7M14.5 16h7"/></svg><span>Lists</span></button>
+    <div id="frontUi"><button id="take" type="button"><b id="now" aria-live="polite"></b><span>Make this one</span></button></div>
+  </div>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="bedUi"><div id="bedClock"><time id="bedTime"></time><p id="bedDay"></p><p id="bedLeft"></p></div><div id="bedSet"></div></div>
+</main>
+<section id="dock" aria-label="Tools"><div id="panel"></div></section>
+<nav id="stages" aria-label="Steps"></nav>
+<canvas id="melt" aria-hidden="true"></canvas>
+<dialog id="sheet"><div id="sheetIn"></div></dialog>
+<div id="fail" hidden><p>Leadlight needs WebGL 2, which this browser has switched off or doesn’t support. Try a current version of Safari or Chrome.</p></div>
+<script src="js/glass.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/patterns.js"></script>
+<script src="js/designs.js"></script>
+<script src="js/designs2.js"></script>
+<script src="js/designs3.js"></script>
+<script src="js/designs4.js"></script>
+<script src="js/designs5.js"></script>
+<script src="js/designs6.js"></script>
+<script src="js/designs7.js"></script>
+<script src="js/designs8.js"></script>
+<script src="js/kept.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/score.js"></script>
+<script src="js/music.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/scenes2.js"></script>
+<script src="js/companions.js"></script>
+<script src="js/lamps.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/rooms2.js"></script>
+<script src="js/rooms3.js"></script>
+<script src="js/lamps2.js"></script>
+<script src="js/homes.js"></script>
+<script src="js/render.js"></script>
+<script src="js/room.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
